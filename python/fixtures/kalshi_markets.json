@@ -1,0 +1,46 @@
+[
+  {
+    "native_id": "KXBTC150-26DEC31",
+    "title": "Will Bitcoin exceed $150,000 by Dec 31?",
+    "description": "Market resolves YES if the price of Bitcoin (BTC) is above $150,000 USD at any point before December 31, 2026.",
+    "expiration": "2026-12-31T23:59:00Z",
+    "yes_price": 0.40,
+    "no_price": 0.60,
+    "volume": 125000,
+    "open_interest": 50000,
+    "book": {
+      "yes_asks": [[0.40, 1500], [0.41, 2000], [0.43, 3000]],
+      "yes_bids": [[0.39, 1200], [0.38, 1800]],
+      "no_asks": [[0.60, 1500], [0.61, 2000]],
+      "no_bids": [[0.59, 1200], [0.57, 1800]]
+    }
+  },
+  {
+    "native_id": "KXETH5000-26DEC31",
+    "title": "Will Ethereum close above $5,000 this year?",
+    "description": "Resolves YES if ETH/USD is above $5,000 at year end 2026.",
+    "expiration": "2026-12-31T23:59:00Z",
+    "yes_price": 0.30,
+    "no_price": 0.70,
+    "book": {
+      "yes_asks": [[0.30, 1000], [0.32, 1500]],
+      "yes_bids": [[0.29, 900]],
+      "no_asks": [[0.70, 1000], [0.72, 1500]],
+      "no_bids": [[0.69, 900]]
+    }
+  },
+  {
+    "native_id": "KXBTC160-26DEC31",
+    "title": "Will Bitcoin exceed $160,000 by Dec 31?",
+    "description": "Resolves YES if BTC is above $160,000 USD before December 31, 2026.",
+    "expiration": "2026-12-31T23:59:00Z",
+    "yes_price": 0.25,
+    "no_price": 0.75,
+    "book": {
+      "yes_asks": [[0.25, 1000]],
+      "yes_bids": [[0.24, 800]],
+      "no_asks": [[0.75, 1000]],
+      "no_bids": [[0.74, 800]]
+    }
+  }
+]

@@ -1,0 +1,19 @@
+[package]
+name = "arb-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "arb_core"
+# rlib so the Rust execution-engine links the SAME math; cdylib for the Python
+# extension module built by maturin.
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+pyo3 = { version = "0.22", features = ["extension-module"], optional = true }

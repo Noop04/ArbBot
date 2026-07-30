@@ -1,0 +1,103 @@
+name: arbbot
+
+x-python-env: &python-env
+  ARBBOT_DATA_SOURCE: ${ARBBOT_DATA_SOURCE:-mock}
+  ARBBOT_PG_DSN: postgresql://arbbot:arbbot@postgres:5432/arbbot
+  ARBBOT_REDIS_URL: redis://redis:6379/0
+  ARBBOT_BUS_BACKEND: redis
+  ARBBOT_FAISS_PATH: /data/faiss/markets.index
+  ARBBOT_LOG_LEVEL: ${ARBBOT_LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: arbbot
+      POSTGRES_PASSWORD: arbbot
+      POSTGRES_DB: arbbot
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arbbot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ingestion:
+    build: { context: ., dockerfile: Dockerfile.python }
+    image: arbbot-python:latest
+    command: ["python", "-m", "arbbot.cli", "ingest"]
+    environment: *python-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    volumes: ["faissdata:/data/faiss"]
+
+  pipeline:
+    image: arbbot-python:latest
+    command: ["python", "-m", "arbbot.cli", "pipeline"]
+    environment: *python-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      ingestion: { condition: service_started }
+    volumes: ["faissdata:/data/faiss"]
+
+  api:
+    image: arbbot-python:latest
+    command: ["uvicorn", "arbbot.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *python-env
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    volumes: ["faissdata:/data/faiss"]
+
+  execution-engine:
+    build: { context: ., dockerfile: Dockerfile.rust }
+    environment:
+      DATABASE_URL: postgres://arbbot:arbbot@postgres:5432/arbbot
+      REDIS_URL: redis://redis:6379/0
+      ARBBOT_BUS_OPP_STREAM: arbbot.opportunities
+      ARBBOT_KILL_SWITCH_KEY: arbbot:kill_switch
+      EXECUTION_HTTP_PORT: "8081"
+      RUST_LOG: info
+    ports: ["8081:8081"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on: [api, execution-engine]
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+
+volumes:
+  pgdata:
+  faissdata:

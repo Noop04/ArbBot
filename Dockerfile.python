@@ -1,0 +1,30 @@
+# Python services image: ingestion, pipeline (embed/match/validate/detect),
+# API, and backtest. Builds the Rust arb_core extension via maturin so the
+# detector/backtest use the SAME math as the execution engine.
+FROM python:3.12-slim AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PATH="/root/.cargo/bin:${PATH}"
+
+# Rust toolchain (for building arb_core) + build essentials.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl build-essential ca-certificates pkg-config \
+    && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Python deps first (layer caching).
+COPY pyproject.toml README.md ./
+COPY python ./python
+RUN pip install --upgrade pip maturin && pip install -e ".[dev]"
+
+# Build & install the Rust arb_core extension.
+COPY rust ./rust
+RUN cd rust/arb-core && maturin build --release --features python -o /app/wheels \
+    && pip install /app/wheels/*.whl
+
+ENV PYTHONPATH=/app/python
+
+CMD ["python", "-m", "arbbot.cli", "--help"]

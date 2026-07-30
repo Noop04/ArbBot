@@ -1,0 +1,71 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "schemaVersion": 39,
+  "title": "ArbBot Overview",
+  "tags": ["arbbot"],
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries", "title": "Markets ingested / sec", "id": 1,
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum by (exchange) (rate(arbbot_markets_ingested_total[1m]))", "legendFormat": "{{exchange}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Scrape lag (p95, s)", "id": 2,
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, exchange) (rate(arbbot_scrape_lag_seconds_bucket[5m])))", "legendFormat": "{{exchange}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Embedding latency (p95, s)", "id": 3,
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 7 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(arbbot_embed_latency_seconds_bucket[5m])))", "legendFormat": "embed p95" }]
+    },
+    {
+      "type": "timeseries", "title": "ANN query latency (p95, s)", "id": 4,
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 7 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(arbbot_ann_query_latency_seconds_bucket[5m])))", "legendFormat": "ann p95" }]
+    },
+    {
+      "type": "timeseries", "title": "Detection latency (p95, s)", "id": 5,
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 7 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(arbbot_detection_latency_seconds_bucket[5m])))", "legendFormat": "detect p95" }]
+    },
+    {
+      "type": "timeseries", "title": "Validation rejects / sec by reason", "id": 6,
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 14 },
+      "targets": [{ "expr": "sum by (reason) (rate(arbbot_validation_rejects_total[1m]))", "legendFormat": "{{reason}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Opportunities / sec by direction", "id": 7,
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 14 },
+      "targets": [{ "expr": "sum by (direction) (rate(arbbot_opportunities_total[1m]))", "legendFormat": "{{direction}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Opportunity age (p95, s)", "id": 8,
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 21 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(arbbot_opportunity_age_seconds_bucket[5m])))", "legendFormat": "age p95" }]
+    },
+    {
+      "type": "timeseries", "title": "Paper fill latency (p95, s)", "id": 9,
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 21 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(arbbot_exec_paper_fill_latency_seconds_bucket[5m])))", "legendFormat": "fill p95" }]
+    },
+    {
+      "type": "timeseries", "title": "Reconciliation delta (p95)", "id": 10,
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 21 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(arbbot_exec_reconciliation_delta_bucket[5m])))", "legendFormat": "delta p95" }]
+    },
+    {
+      "type": "timeseries", "title": "PnL by strategy", "id": 11,
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 28 },
+      "targets": [{ "expr": "sum by (strategy, kind) (arbbot_pnl)", "legendFormat": "{{strategy}} {{kind}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Error rate / sec", "id": 12,
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 28 },
+      "targets": [{ "expr": "sum by (component) (rate(arbbot_errors_total[1m]))", "legendFormat": "{{component}}" }]
+    }
+  ]
+}

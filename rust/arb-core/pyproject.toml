@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.6,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "arb-core"
+version = "0.1.0"
+description = "Latency-critical arbitrage math (VWAP / slippage / edge) shared by detector, backtest, and execution"
+requires-python = ">=3.11"
+classifiers = ["Programming Language :: Rust"]
+
+[tool.maturin]
+features = ["python"]
+module-name = "arb_core"

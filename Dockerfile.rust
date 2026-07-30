@@ -1,0 +1,16 @@
+# Rust execution-engine image.
+FROM rust:1-slim AS builder
+
+WORKDIR /build
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY rust ./rust
+RUN cd rust && cargo build --release -p execution-engine
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /build/rust/target/release/execution-engine /usr/local/bin/execution-engine
+EXPOSE 8081
+CMD ["execution-engine"]
